@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import {
   FiHome, FiUsers, FiUserCheck, FiBookOpen, FiLayers, FiCheckSquare,
   FiCreditCard, FiAward, FiCalendar, FiBell, FiMail, FiFileText,
-  FiSettings, FiMessageSquare, FiUser, FiBook, FiUpload,
+  FiSettings, FiMessageSquare, FiUser, FiBook, FiUpload, FiCode,
 } from 'react-icons/fi';
 
 import { useAuth } from './context/AuthContext';
@@ -24,6 +24,7 @@ import AdminRegisterPage from './pages/Auth/AdminRegisterPage';
 import ForgotPasswordPage from './pages/Auth/ForgotPasswordPage';
 import ResetPasswordPage from './pages/Auth/ResetPasswordPage';
 import VerifyIdCardPage from './pages/IDCards/VerifyIdCardPage';
+import CodingLabPage from './pages/Compiler/CodingLabPage';
 
 // Admin & Shared ERP
 import AdminDashboardHome from './pages/Admin/AdminDashboardHome';
@@ -72,6 +73,7 @@ function AdminPortal() {
     { to: '/admin/announcements', label: 'Announcements', icon: FiBell },
     { to: '/admin/notifications', label: 'Email Notifications', icon: FiMail, badge: unreadCount },
     { to: '/admin/reports', label: 'Reports', icon: FiFileText },
+    { to: '/admin/compiler', label: 'Coding Lab', icon: FiCode },
     { to: '/admin/enquiries', label: 'Contact Enquiries', icon: FiMessageSquare },
     { to: '/admin/settings', label: 'Settings', icon: FiSettings },
   ];
@@ -89,6 +91,7 @@ function FacultyPortal() {
     { to: '/faculty/attendance', label: 'Mark Attendance', icon: FiCheckSquare },
     { to: '/faculty/marks', label: 'Upload Marks', icon: FiUpload },
     { to: '/faculty/timetable', label: 'Timetable', icon: FiCalendar },
+    { to: '/faculty/compiler', label: 'Coding Lab', icon: FiCode },
     { to: '/faculty/announcements', label: 'Announcements', icon: FiBell },
     { to: '/faculty/notifications', label: 'Notifications', icon: FiMail, badge: unreadCount },
   ];
@@ -106,6 +109,7 @@ function StudentPortal() {
     { to: '/student/fees', label: 'Fee Payments', icon: FiCreditCard },
     { to: '/student/timetable', label: 'My Timetable', icon: FiCalendar },
     { to: '/student/id-card', label: 'Student ID Card', icon: FiCreditCard },
+    { to: '/student/compiler', label: 'Coding Lab', icon: FiCode },
     { to: '/student/announcements', label: 'Announcements', icon: FiBell },
     { to: '/student/notifications', label: 'Notifications', icon: FiMail, badge: unreadCount },
   ];
@@ -126,6 +130,7 @@ export default function App() {
         <Route path="/students" element={<PublicStudentsPage />} />
         <Route path="/faculty-directory" element={<PublicFacultyPage />} />
         <Route path="/attendance" element={<PublicAttendancePage />} />
+        <Route path="/compiler" element={<CodingLabPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/admin-register" element={<AdminRegisterPage />} />
@@ -148,6 +153,7 @@ export default function App() {
         <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="compiler" element={<CodingLabPage embedded />} />
         <Route path="enquiries" element={<ContactEnquiriesPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
@@ -162,6 +168,7 @@ export default function App() {
         <Route path="attendance" element={<ManageAttendancePage />} />
         <Route path="marks" element={<ManageExamsResultsPage />} />
         <Route path="timetable" element={<ManageTimetablePage />} />
+        <Route path="compiler" element={<CodingLabPage embedded />} />
         <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
       </Route>
@@ -176,6 +183,7 @@ export default function App() {
         <Route path="fees" element={<StudentFeesPage />} />
         <Route path="timetable" element={<ManageTimetablePage />} />
         <Route path="id-card" element={<StudentIdCardPage />} />
+        <Route path="compiler" element={<CodingLabPage embedded />} />
         <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
       </Route>

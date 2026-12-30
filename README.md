@@ -45,6 +45,9 @@ A complete, modern, responsive, role-based **Smart College Management System ERP
 - **Students Directory** (Public non-sensitive roster)
 - **Faculty Directory** (Filterable by department)
 - **Attendance Analytics** (Aggregate department-level chart — no PII)
+- **Smart Coding Lab (`/compiler`)** — Free **Offline & Online Compiler** for **C**, **Java**, **Python**, and **SQL**:
+  - **Offline Engine**: Local backend compilers (`gcc`, `javac`/`java`, `python`) via `/api/compiler/run` + **100% offline browser SQLite WASM (`sql.js`)** with a pre-seeded College ERP practice database & **Pyodide Python WASM**
+  - **Online Engine (Free, Zero API Keys)**: Automatic fallback to **Godbolt Compiler Explorer** (with full `stdin` support) & **Codapi** sandboxes — works directly on GitHub Pages too!
 - **Contact Us** (Campus map & MongoDB-backed enquiry form)
 - **QR ID Verification (`/verify-id/:token`)** (Public verification endpoint linked by QR codes)
 - **Dark & Light Mode** toggle across the entire app

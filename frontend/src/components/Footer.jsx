@@ -33,6 +33,7 @@ export default function Footer() {
                 ['/students', 'Student Directory'],
                 ['/faculty-directory', 'Faculty Profiles'],
                 ['/attendance', 'Attendance Analytics'],
+                ['/compiler', 'Coding Lab (C / Java / Python / SQL)'],
               ].map(([to, label]) => (
                 <li key={to}>
                   <Link to={to} className="inline-flex items-center gap-1.5 hover:text-sky-300 transition">

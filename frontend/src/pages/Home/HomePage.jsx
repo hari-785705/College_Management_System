@@ -102,6 +102,12 @@ export default function HomePage() {
                 Student Admission
               </Link>
               <Link
+                to="/compiler"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-base bg-sky-500/20 hover:bg-sky-500/30 backdrop-blur border border-sky-300/35 text-sky-100 transition"
+              >
+                Free Coding Lab (C / Java / Py / SQL)
+              </Link>
+              <Link
                 to="/login"
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm text-sky-200 hover:text-white transition"
               >

@@ -13,6 +13,7 @@ const navItems = [
   { to: '/students', label: 'Students' },
   { to: '/faculty-directory', label: 'Faculty' },
   { to: '/attendance', label: 'Attendance' },
+  { to: '/compiler', label: 'Coding Lab' },
   { to: '/contact', label: 'Contact Us' },
 ];
 
