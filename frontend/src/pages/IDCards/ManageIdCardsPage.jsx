@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FiDownload, FiRefreshCw, FiPrinter } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import api, { getErrorMessage } from '../../services/api';
+import api, { getErrorMessage, getAssetUrl } from '../../services/api';
 import { formatDate } from '../../utils/formatters';
 import { downloadIdCardPdf, downloadBulkIdCardsPdf } from '../../utils/pdfGenerators';
 import Loader from '../../components/Loader';
@@ -65,7 +65,7 @@ export default function ManageIdCardsPage() {
                 </div>
                 <div className="p-4 flex gap-3 items-center">
                   <div className="w-16 h-20 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-white/10 flex items-center justify-center font-display font-bold text-lg text-navy-900 dark:text-white shrink-0 overflow-hidden">
-                    {st.photo ? <img src={st.photo} alt="" className="w-full h-full object-cover" /> : (st.fullName || 'S').slice(0, 2).toUpperCase()}
+                    {st.photo ? <img src={getAssetUrl(st.photo)} alt="" className="w-full h-full object-cover" /> : (st.fullName || 'S').slice(0, 2).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0 text-xs space-y-0.5">
                     <p className="font-bold text-sm text-navy-900 dark:text-white truncate">{st.fullName}</p>

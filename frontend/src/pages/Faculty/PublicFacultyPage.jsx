@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FiAward, FiBook } from 'react-icons/fi';
-import api from '../../services/api';
+import api, { getAssetUrl } from '../../services/api';
 import Loader from '../../components/Loader';
 import PageTransition from '../../components/PageTransition';
 
@@ -49,7 +49,7 @@ export default function PublicFacultyPage() {
                 <div key={f._id} className="glass-card p-6 hover:-translate-y-0.5 hover:shadow-glow transition">
                   <div className="flex items-center gap-4">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-brand-purple text-white flex items-center justify-center font-display font-bold text-lg shrink-0 overflow-hidden">
-                      {f.photo ? <img src={f.photo} alt={f.fullName} className="w-full h-full object-cover" /> : initials}
+                      {f.photo ? <img src={getAssetUrl(f.photo)} alt={f.fullName} className="w-full h-full object-cover" /> : initials}
                     </div>
                     <div>
                       <h3 className="font-bold text-navy-900 dark:text-white">{f.fullName}</h3>

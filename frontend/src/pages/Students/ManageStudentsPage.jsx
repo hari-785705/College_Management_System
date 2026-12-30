@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiEye, FiCreditCard } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import api, { getErrorMessage } from '../../services/api';
+import api, { getErrorMessage, getAssetUrl } from '../../services/api';
 import { formatDate, getStatusBadgeClass } from '../../utils/formatters';
 import { downloadIdCardPdf } from '../../utils/pdfGenerators';
 import Modal from '../../components/Modal';
@@ -175,7 +175,7 @@ export default function ManageStudentsPage() {
                   <td>
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-blue to-brand-purple text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
-                        {st.photo ? <img src={st.photo} alt="" className="w-full h-full object-cover" /> : st.fullName.slice(0, 2).toUpperCase()}
+                        {st.photo ? <img src={getAssetUrl(st.photo)} alt="" className="w-full h-full object-cover" /> : st.fullName.slice(0, 2).toUpperCase()}
                       </div>
                       <div>
                         <p className="font-semibold text-navy-900 dark:text-white">{st.fullName}</p>

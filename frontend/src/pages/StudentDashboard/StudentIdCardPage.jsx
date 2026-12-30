@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FiDownload, FiPrinter, FiCheckCircle } from 'react-icons/fi';
-import api from '../../services/api';
+import api, { getAssetUrl } from '../../services/api';
 import { formatDate } from '../../utils/formatters';
 import { downloadIdCardPdf } from '../../utils/pdfGenerators';
 import Loader from '../../components/Loader';
@@ -43,7 +43,7 @@ export default function StudentIdCardPage() {
 
         <div className="p-6 flex flex-col sm:flex-row gap-6 items-center">
           <div className="w-28 h-32 rounded-2xl bg-slate-100 dark:bg-navy-800 border-2 border-slate-200 dark:border-white/10 flex items-center justify-center font-display font-extrabold text-3xl text-navy-900 dark:text-white shrink-0 overflow-hidden">
-            {st.photo ? <img src={st.photo} alt={st.fullName} className="w-full h-full object-cover" /> : (st.fullName || 'S').slice(0, 2).toUpperCase()}
+            {st.photo ? <img src={getAssetUrl(st.photo)} alt={st.fullName} className="w-full h-full object-cover" /> : (st.fullName || 'S').slice(0, 2).toUpperCase()}
           </div>
 
           <div className="flex-1 space-y-1.5 text-sm">

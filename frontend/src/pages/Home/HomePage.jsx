@@ -66,7 +66,7 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-navy-950 text-white">
         <img
-          src="/images/campus-hero.jpg"
+          src={`${import.meta.env.BASE_URL}images/campus-hero.jpg`}
           alt="Nexora Institute Campus"
           className="absolute inset-0 w-full h-full object-cover opacity-50 scale-105"
         />

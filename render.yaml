@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: nexora-college-erp-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: CLIENT_URL
+        value: https://hari-785705.github.io
+      - key: PUBLIC_VERIFY_BASE_URL
+        value: https://hari-785705.github.io/College_Management_System/verify-id
+      - key: PAYMENT_TEST_SECRET
+        generateValue: true

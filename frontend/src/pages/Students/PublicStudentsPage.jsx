@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FiSearch, FiUser } from 'react-icons/fi';
-import api from '../../services/api';
+import api, { getAssetUrl } from '../../services/api';
 import Loader from '../../components/Loader';
 import PageTransition from '../../components/PageTransition';
 
@@ -52,7 +52,7 @@ export default function PublicStudentsPage() {
             {filtered.map((s) => (
               <div key={s._id} className="glass-card p-5 text-center hover:-translate-y-0.5 transition">
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-brand-blue to-brand-purple text-white flex items-center justify-center font-display font-bold text-xl shadow-md overflow-hidden">
-                  {s.photo ? <img src={s.photo} alt={s.fullName} className="w-full h-full object-cover" /> : <FiUser className="w-7 h-7" />}
+                  {s.photo ? <img src={getAssetUrl(s.photo)} alt={s.fullName} className="w-full h-full object-cover" /> : <FiUser className="w-7 h-7" />}
                 </div>
                 <h3 className="mt-3 font-bold text-navy-900 dark:text-white">{s.fullName}</h3>
                 <p className="text-xs font-mono text-brand-purple dark:text-sky-400 mt-0.5">{s.rollNumber}</p>
