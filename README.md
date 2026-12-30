@@ -1,101 +1,181 @@
-# Smart College Management System
+# Nexora Institute — Smart College Management System (Full Stack ERP v2.0)
 
-A full-stack college management website: public pages (Home, About, Courses, Contact), a secure admin portal
-(Dashboard, Students, Courses, Attendance, Departments, Faculty, Announcements, Reports, Settings) and a REST API.
+A complete, modern, responsive, role-based **Smart College Management System ERP** built with **React + Vite + Tailwind CSS**, **Node.js + Express.js**, and **MongoDB + Mongoose**.
 
-**Stack:** React 18 + Vite, Bootstrap 5, Framer Motion, React Icons, Recharts, React Hot Toast · Node.js, Express, JWT, bcrypt (bcryptjs) · MongoDB + Mongoose
+---
 
-## 1. Prerequisites
-- Node.js 18 or newer (`node -v`)
-- MongoDB, either local (https://www.mongodb.com/try/download/community) or a free MongoDB Atlas cluster
+## Key Features
 
-## 2. Backend setup
-```bash
-cd backend
-npm install
-cp .env.example .env        # Windows: copy .env.example .env
-```
-Edit `backend/.env`:
+### 3 Secure Role-Based Portals
+1. **Admin Control Center (`/admin`)**
+   - Dashboard analytics with live Recharts visualizations (Students by Department, Fee Split, 7-Day Attendance Trend, Audit Logs, Recent Payments)
+   - Full CRUD for **Students** (with photo upload via Multer + auto QR ID card generation + auto User login)
+   - Full CRUD for **Faculty** (with subject & class assignment scoping)
+   - Full CRUD for **Courses** (curriculum subjects, seat intake, INR semester fees) & **Departments**
+   - **Attendance Management** (Mark/Update roster, history, shortage alerts `< 75%`, charts, official server-side PDF report downloads)
+   - **Fee Payment Management (₹ INR)** (Bulk assign semester fees, offline cash/bank payment recording, reminders, refund support, payment history, PDF receipts)
+   - **Examinations & Results** (Create exams, upload marks, auto-calculate Total / Percentage / SGPA / Grade / Pass-Fail, Publish & lock results, PDF grade cards)
+   - **Timetable Management** (Monday–Saturday schedule with automatic **faculty, classroom, and section conflict prevention**)
+   - **Student ID Cards** (QR code encoding secure verification URL only — no confidential data inside QR; individual & bulk PDF generation)
+   - **Announcements** (Targeted to All / Faculty / Students with optional SMTP email broadcast)
+   - **Email & Notification Center** (Nodemailer SMTP integration with HTML templates, honest delivery status logging: `sent`, `skipped_no_smtp`, `failed`)
+   - **Contact Enquiries** (Review & respond to Contact page submissions stored in MongoDB)
+   - **Settings & Security** (College profile, integration status indicators, **Admin Invitation Token generator**, password change, **Audit Logs**)
 
-| Variable | Meaning |
-|---|---|
-| `MONGO_URI` | Local: `mongodb://127.0.0.1:27017/college_management`. Atlas: the `mongodb+srv://...` string from the Atlas "Connect" dialog (add your IP in Network Access and replace `<password>`). |
-| `JWT_SECRET` | Long random string. Generate one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `ADMIN_INVITE_CODE` | Secret invitation code required to register an admin (see Security). |
-| `CLIENT_URL` | Frontend origin for CORS (default `http://localhost:5173`). |
-| `SEED_ADMIN_*` | Credentials of the super admin created by the seed script. |
+2. **Faculty Academic Portal (`/faculty`)**
+   - Scoped strictly to **assigned classes and subjects**
+   - Dashboard overview, Profile, My Subjects, Assigned Classes, Student Details
+   - Mark & edit attendance (within unlocked limits)
+   - Upload internal examination marks (blocked for published exams)
+   - View personal weekly Timetable, post class Announcements, view Notifications
 
-Load the sample data (8 departments, 8 courses, 12 faculty, 48 students, 7 days of attendance, announcements and a super admin):
-```bash
-npm run seed
-```
-> The seed script **deletes existing data** in these collections. Run it only on a fresh/dev database.
+3. **Student Campus Portal (`/student`)**
+   - Personalized dashboard with Attendance %, SGPA, Pending Fees, and Shortage Warnings
+   - View Profile & update permitted fields (mobile, address, blood group, guardian, photo)
+   - View enrolled Course & curriculum subjects
+   - Check subject-wise Attendance, percentages, shortage alerts, and daily log
+   - View published Examination Results, SGPA, grades & download **PDF Grade Cards**
+   - View **Fee Breakdown (₹)**, pay pending fees via **Razorpay (Live or Test HMAC-SHA256 Simulation Mode)**, view history & download **PDF Payment Receipts**
+   - View weekly Timetable, Digital **QR Student ID Card** (print & PDF), Announcements & Notifications
 
-Start the API:
-```bash
-npm run dev      # auto-restart (nodemon)   |   npm start  for plain node
-```
-API runs at http://localhost:5000 (health check: http://localhost:5000/api/health).
+### Public Website
+- **Home** (Full-screen campus hero, live DB statistics, Why Choose Us, Announcements, Events, Placement Highlights, Testimonials)
+- **About** (Vision, Mission, History, Principal's Message, Infrastructure & Facilities)
+- **Courses** (Modern searchable/filterable catalog with curriculum details modal)
+- **Students Directory** (Public non-sensitive roster)
+- **Faculty Directory** (Filterable by department)
+- **Attendance Analytics** (Aggregate department-level chart — no PII)
+- **Contact Us** (Campus map & MongoDB-backed enquiry form)
+- **QR ID Verification (`/verify-id/:token`)** (Public verification endpoint linked by QR codes)
+- **Dark & Light Mode** toggle across the entire app
 
-## 3. Frontend setup
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open http://localhost:5173. In development Vite proxies `/api` to `http://localhost:5000`, so no extra config is needed.
-For production: `npm run build`, serve `frontend/dist`, and set `VITE_API_URL` (see `frontend/.env.example`) at build time.
+---
 
-## 4. Logging in
-After seeding: **admin@college.edu / Admin@12345** (or whatever you set in `.env`). Change the password under *Settings*.
+## Security Architecture
+- **No automatic public Admin signup**:
+  - When **0 admins** exist in MongoDB, `/admin-register` allows initializing the first **Super Admin**.
+  - Once an admin exists, registration **requires a valid, single-use, unexpired Invitation Token** generated by an existing Admin (`Admin Dashboard → Settings → Invite New Administrator`).
+- **JWT Authentication** (stored in Bearer header + HTTP-only cookie) & **bcryptjs** password hashing (12 salt rounds).
+- **Role-Based Access Control (RBAC)** enforced on both Express API routes and React Router guards.
+- **NoSQL Injection Protection** (`express-mongo-sanitize`), `helmet`, `cors`, `express-rate-limit`, centralized error handling.
+- **Server-Side Payment Verification**: Razorpay payments are verified using `crypto.timingSafeEqual` on HMAC-SHA256 before crediting the fee ledger. **Never stores card numbers or CVV.**
+- **Honest External Service Status**: Email (`Nodemailer`) and payment operations only report success after backend confirmation. Without SMTP credentials, notifications are saved cleanly with `emailStatus: "skipped_no_smtp"`.
 
-## 5. Security model
-- **Passwords** are hashed with bcrypt (cost 12); API responses never include them.
-- **JWT** bearer tokens protect every admin route; expired/invalid tokens log the user out.
-- **Admin registration is invitation-only.** Public visitors cannot become admins: the registration API rejects any request that does not include the secret `ADMIN_INVITE_CODE` (and is disabled if the variable is empty). The first account registered becomes `superadmin`; later ones are `admin`.
-- **Role-based authorization:** only a `superadmin` can list or remove administrators.
-- Input validation (express-validator + Mongoose schemas), Helmet headers, CORS allow-list, rate limiting on login/register/contact.
-- Duplicate emails/IDs are rejected (unique indexes), departments with linked records cannot be deleted.
-- Public (no login) read access is limited to courses, departments, faculty, active announcements and landing-page statistics. Students and attendance require login.
+---
 
-## 6. API overview (all prefixed with `/api`)
-| Area | Endpoints |
-|---|---|
-| Auth | `POST /auth/register` · `POST /auth/login` · `GET /auth/me` · `PUT /auth/password` · `GET/DELETE /auth/admins` (superadmin) |
-| Students 🔒 | `GET/POST /students` · `GET/PUT/DELETE /students/:id` (`?search=&department=&year=&semester=`) |
-| Courses | `GET /courses` (public), `POST/PUT/DELETE` 🔒 |
-| Departments, Faculty, Announcements | `GET` public, `POST/PUT/DELETE` 🔒 |
-| Attendance 🔒 | `POST /attendance` (create/update a sheet) · `GET /attendance` · `GET /attendance/session` · `GET /attendance/report` · `DELETE /attendance/:id` |
-| Dashboard | `GET /dashboard/public` · `GET /dashboard/stats` 🔒 |
-| Contact | `POST /contact` (validated and logged on the server; plug in an email service if you need delivery) |
+## Project Folder Structure
 
-## 7. Folder structure
-```
+```text
 college-management-system/
 ├── backend/
-│   ├── config/        db.js, seed.js
-│   ├── models/        Admin, Student, Course, Department, Faculty, Attendance, Announcement
-│   ├── controllers/   auth, student, course, department, faculty, attendance, announcement, dashboard, contact (+ crudFactory)
-│   ├── routes/
-│   ├── middleware/    auth (protect/authorize), validate, error, asyncHandler
-│   ├── utils/
-│   ├── server.js
-│   └── .env.example
+│   ├── config/          # db.js, seed.js
+│   ├── controllers/     # auth, student, faculty, course, department, attendance, fee, exam, timetable, idCard, announcement, notification, contact, dashboard, settings
+│   ├── middleware/      # auth, asyncHandler, error, upload (Multer)
+│   ├── models/          # 19 Mongoose schemas (Users, Admins, Students, Faculty, Courses, Departments, Attendance, Fees, Payments, Examinations, Results, Timetables, IDCards, Announcements, Notifications, ContactMessages, AuditLogs, InviteTokens, Settings)
+│   ├── reports/         # Generated reports directory
+│   ├── routes/          # Express REST API routers
+│   ├── services/        # emailService, paymentService, idCardService, pdfReportService
+│   ├── templates/       # HTML email templates
+│   ├── uploads/         # Multer uploaded photos
+│   ├── utils/           # AppError, audit, escapeRegex, gradeCalculator
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
 ├── frontend/
-│   └── src/
-│       ├── components/   Navbar, Footer, Modal, ConfirmDialog, DynamicForm, CrudManager, layouts, attendance/*
-│       ├── pages/        Home, About, Courses, Students, Attendance, AdminRegister, Login, Contact, admin/*
-│       ├── services/     api.js (axios + endpoint helpers)
-│       ├── context/      AuthContext.jsx
-│       ├── hooks/, assets/, styles/
-│       ├── App.jsx
-│       └── main.jsx
+│   ├── public/images/   # campus-hero.jpg
+│   ├── src/
+│   │   ├── components/  # Navbar, Footer, BrandLogo, Modal, ConfirmDialog, StatCard, Loader, PageTransition
+│   │   ├── context/     # AuthContext, ThemeContext
+│   │   ├── layouts/     # PublicLayout, DashboardLayout
+│   │   ├── pages/       # Home, About, Courses, Students, Faculty, Attendance, Auth, Admin, FacultyDashboard, StudentDashboard, Fees, Results, Timetable, IDCards, Reports, Notifications, Contact
+│   │   ├── routes/      # ProtectedRoute
+│   │   ├── services/    # api.js (Axios)
+│   │   ├── styles/      # global.css (Tailwind + Glassmorphism)
+│   │   ├── utils/       # formatters.js, pdfGenerators.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── vite.config.js
 └── README.md
 ```
 
-## 8. Troubleshooting
-- **"Cannot reach the server"** – start the backend and check `MONGO_URI`.
-- **"JWT_SECRET is not set"** – you forgot to create `backend/.env`.
-- **Admin registration says "Invalid invitation code"** – use the value of `ADMIN_INVITE_CODE` from `backend/.env`.
-- **Images** – student photos are stored as base64 (max 1 MB each). For large deployments move to object storage.
-- Hero/avatars load from Unsplash and ui-avatars.com, so they need an internet connection.
+---
+
+## Installation & Setup
+
+### Prerequisites
+- **Node.js** v18+ (tested with v26)
+- **MongoDB** running locally (`mongodb://127.0.0.1:27017`) or a **MongoDB Atlas** URI
+
+### 1. Backend Setup
+```bash
+cd college-management-system/backend
+npm install
+cp .env.example .env   # On Windows PowerShell: Copy-Item .env.example .env
+```
+Edit `backend/.env` and set:
+- `MONGO_URI=mongodb://127.0.0.1:27017/college_management`
+- `JWT_SECRET=<long-random-secret>`
+
+### 2. Seed Realistic Sample Data
+Start MongoDB first (on Windows, ensure the MongoDB service is running or run `mongod --dbpath <path>`), then run:
+```bash
+npm run seed
+```
+This populates **8 departments**, **8 courses**, **12 faculty**, **40 students**, **10 days of attendance**, **INR fees & sample payments**, **8 examinations & results**, **conflict-free Mon–Sat timetables**, **40 QR-coded ID cards**, **announcements**, **notifications**, and **sample contact enquiries**.
+
+### 3. Run Backend Server
+```bash
+npm run dev    # or npm start
+```
+Backend runs at `http://localhost:5000` (health check: `GET /api/health`).
+
+### 4. Frontend Setup & Run
+```bash
+cd ../frontend
+npm install
+npm run dev
+```
+Frontend runs at `http://localhost:5173` (automatically proxies `/api` and `/uploads` to `http://localhost:5000`).
+
+### 5. Build Frontend for Production
+```bash
+npm run build
+```
+
+---
+
+## Sample Development Login Credentials (after `npm run seed`)
+
+| Role | Login Identifier | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@nitm.edu.in` (or `superadmin`) | `Admin@12345` |
+| **Faculty** | `ananya.rao@nitm.edu.in` | `Faculty@12345` |
+| **Student** | `CSE25001` (or `student@nitm.edu.in`) | `Student@12345` |
+
+> **Security Note:** Change these default passwords after logging in for any shared/production deployment.
+
+---
+
+## Configuring SMTP Email & Razorpay Test Keys
+
+### SMTP Email (`backend/.env`)
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-google-app-password
+SMTP_FROM="Nexora Institute ERP <no-reply@nitm.edu.in>"
+```
+When left empty, emails are never falsely marked as delivered — they are stored in MongoDB with `emailStatus: "skipped_no_smtp"`.
+
+### Razorpay Payment Gateway (`backend/.env`)
+```env
+RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxx
+RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxx
+PAYMENT_TEST_SECRET=your-local-test-hmac-secret
+```
+When `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are blank, the app runs in **Test Simulation Mode** — creating real MongoDB `Payment` orders and executing real **server-side HMAC-SHA256 verification** before updating fee balances and issuing PDF receipts.

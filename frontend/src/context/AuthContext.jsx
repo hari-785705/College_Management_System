@@ -1,45 +1,77 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { authApi } from '../services/api';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import api from '../services/api';
 
 const AuthContext = createContext(null);
 
-const readAdmin = () => {
-  try {
-    return JSON.parse(localStorage.getItem('cms_admin')) || null;
-  } catch {
-    return null;
-  }
-};
-
 export function AuthProvider({ children }) {
-  const [admin, setAdmin] = useState(() => (localStorage.getItem('cms_token') ? readAdmin() : null));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-  const persist = (data) => {
-    localStorage.setItem('cms_token', data.token);
-    localStorage.setItem('cms_admin', JSON.stringify(data.admin));
-    setAdmin(data.admin);
-    return data.admin;
-  };
-
-  const login = useCallback(async (credentials) => persist(await authApi.login(credentials)), []);
-  const register = useCallback(async (payload) => persist(await authApi.register(payload)), []);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem('cms_token');
-    localStorage.removeItem('cms_admin');
-    setAdmin(null);
+  const fetchUnread = useCallback(async () => {
+    try {
+      const { data } = await api.get('/notifications/me');
+      setUnreadCount(data.unreadCount || 0);
+    } catch {
+      setUnreadCount(0);
+    }
   }, []);
 
-  useEffect(() => {
-    window.addEventListener('cms:logout', logout);
-    return () => window.removeEventListener('cms:logout', logout);
-  }, [logout]);
+  const loadUser = useCallback(async () => {
+    const token = localStorage.getItem('erp_token');
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+    try {
+      const { data } = await api.get('/auth/me');
+      setUser(data.user);
+      fetchUnread();
+    } catch {
+      localStorage.removeItem('erp_token');
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchUnread]);
 
-  const value = useMemo(
-    () => ({ admin, isAuthenticated: !!admin, isSuperAdmin: admin?.role === 'superadmin', login, register, logout }),
-    [admin, login, register, logout]
+  useEffect(() => {
+    loadUser();
+  }, [loadUser]);
+
+  const login = async (credentials) => {
+    const { data } = await api.post('/auth/login', credentials);
+    localStorage.setItem('erp_token', data.token);
+    setUser(data.user);
+    fetchUnread();
+    return data.user;
+  };
+
+  const registerAdmin = async (payload) => {
+    const { data } = await api.post('/auth/admin/register', payload);
+    localStorage.setItem('erp_token', data.token);
+    setUser(data.user);
+    fetchUnread();
+    return data;
+  };
+
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // ignore network error on logout
+    }
+    localStorage.removeItem('erp_token');
+    setUser(null);
+    setUnreadCount(0);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, loading, unreadCount, setUnreadCount, fetchUnread, login, registerAdmin, logout, refreshUser: loadUser }}>
+      {children}
+    </AuthContext.Provider>
   );
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

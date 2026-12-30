@@ -1,23 +1,13 @@
-const express = require('express');
+const router = require('express').Router();
 const rateLimit = require('express-rate-limit');
-const { body } = require('express-validator');
-const validate = require('../middleware/validate');
-const { sendMessage } = require('../controllers/contactController');
+const ctrl = require('../controllers/contactController');
+const { protect, authorize } = require('../middleware/auth');
 
-const router = express.Router();
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { success: false, message: 'Too many messages. Try again later.' } });
+const contactLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 
-router.post(
-  '/',
-  limiter,
-  [
-    body('name').trim().notEmpty().withMessage('Name is required'),
-    body('email').trim().isEmail().withMessage('A valid email is required'),
-    body('subject').trim().notEmpty().withMessage('Subject is required'),
-    body('message').trim().isLength({ min: 10 }).withMessage('Message must be at least 10 characters'),
-  ],
-  validate,
-  sendMessage
-);
+router.post('/', contactLimiter, ctrl.submitContact);
+router.get('/', protect, authorize('admin'), ctrl.listContactMessages);
+router.put('/:id', protect, authorize('admin'), ctrl.updateContactStatus);
+router.delete('/:id', protect, authorize('admin'), ctrl.deleteContactMessage);
 
 module.exports = router;

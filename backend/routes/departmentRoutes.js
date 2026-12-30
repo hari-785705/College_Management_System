@@ -1,10 +1,11 @@
-const { body } = require('express-validator');
-const controller = require('../controllers/departmentController');
-const crudRoutes = require('./crudRoutes');
+const router = require('express').Router();
+const ctrl = require('../controllers/departmentController');
+const { protect, authorize } = require('../middleware/auth');
 
-const rules = [
-  body('name').trim().notEmpty().withMessage('Department name is required'),
-  body('code').trim().notEmpty().withMessage('Department code is required'),
-];
+router.get('/', ctrl.listDepartments);
+router.get('/:id', ctrl.getDepartment);
+router.post('/', protect, authorize('admin'), ctrl.createDepartment);
+router.put('/:id', protect, authorize('admin'), ctrl.updateDepartment);
+router.delete('/:id', protect, authorize('admin'), ctrl.deleteDepartment);
 
-module.exports = crudRoutes(controller, { publicRead: true, rules });
+module.exports = router;

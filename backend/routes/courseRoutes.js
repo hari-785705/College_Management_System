@@ -1,15 +1,11 @@
-const { body } = require('express-validator');
-const controller = require('../controllers/courseController');
-const crudRoutes = require('./crudRoutes');
+const router = require('express').Router();
+const ctrl = require('../controllers/courseController');
+const { protect, authorize } = require('../middleware/auth');
 
-const rules = [
-  body('name').trim().notEmpty().withMessage('Course name is required'),
-  body('code').trim().notEmpty().withMessage('Course code is required'),
-  body('department').isMongoId().withMessage('A valid department is required'),
-  body('duration').trim().notEmpty().withMessage('Duration is required'),
-  body('eligibility').trim().notEmpty().withMessage('Eligibility is required'),
-  body('description').trim().notEmpty().withMessage('Description is required'),
-  body('availableSeats').isInt({ min: 0 }).withMessage('Available seats must be 0 or more').toInt(),
-];
+router.get('/', ctrl.listCourses);
+router.get('/:id', ctrl.getCourse);
+router.post('/', protect, authorize('admin'), ctrl.createCourse);
+router.put('/:id', protect, authorize('admin'), ctrl.updateCourse);
+router.delete('/:id', protect, authorize('admin'), ctrl.deleteCourse);
 
-module.exports = crudRoutes(controller, { publicRead: true, rules });
+module.exports = router;

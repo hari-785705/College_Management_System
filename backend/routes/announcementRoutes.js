@@ -1,11 +1,11 @@
-const { body } = require('express-validator');
-const controller = require('../controllers/announcementController');
-const crudRoutes = require('./crudRoutes');
+const router = require('express').Router();
+const ctrl = require('../controllers/announcementController');
+const { protect, authorize } = require('../middleware/auth');
 
-const rules = [
-  body('title').trim().notEmpty().withMessage('Title is required'),
-  body('message').trim().notEmpty().withMessage('Message is required'),
-  body('type').optional().isIn(['announcement', 'event']).withMessage('Type must be announcement or event'),
-];
+router.get('/public', ctrl.listPublicAnnouncements);
+router.get('/', protect, ctrl.listAnnouncements);
+router.post('/', protect, authorize('admin', 'faculty'), ctrl.createAnnouncement);
+router.put('/:id', protect, authorize('admin'), ctrl.updateAnnouncement);
+router.delete('/:id', protect, authorize('admin'), ctrl.deleteAnnouncement);
 
-module.exports = crudRoutes(controller, { publicRead: true, rules });
+module.exports = router;

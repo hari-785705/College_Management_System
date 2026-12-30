@@ -1,13 +1,13 @@
-const { body } = require('express-validator');
-const controller = require('../controllers/facultyController');
-const crudRoutes = require('./crudRoutes');
+const router = require('express').Router();
+const ctrl = require('../controllers/facultyController');
+const { protect, authorize } = require('../middleware/auth');
+const { uploadPhoto } = require('../middleware/upload');
 
-const rules = [
-  body('name').trim().notEmpty().withMessage('Name is required'),
-  body('email').trim().isEmail().withMessage('A valid email is required'),
-  body('mobile').trim().matches(/^[0-9]{10}$/).withMessage('Mobile number must be 10 digits'),
-  body('department').isMongoId().withMessage('A valid department is required'),
-  body('designation').trim().notEmpty().withMessage('Designation is required'),
-];
+router.get('/public', ctrl.listPublicFaculty);
+router.get('/', protect, authorize('admin', 'faculty', 'student'), ctrl.listFaculty);
+router.get('/:id', protect, authorize('admin', 'faculty'), ctrl.getFaculty);
+router.post('/', protect, authorize('admin'), uploadPhoto.single('photo'), ctrl.createFaculty);
+router.put('/:id', protect, authorize('admin', 'faculty'), uploadPhoto.single('photo'), ctrl.updateFaculty);
+router.delete('/:id', protect, authorize('admin'), ctrl.deleteFaculty);
 
-module.exports = crudRoutes(controller, { publicRead: true, rules });
+module.exports = router;
