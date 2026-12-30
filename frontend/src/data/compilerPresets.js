@@ -90,7 +90,10 @@ int main() {
     printf("Nexora ERP - C Lab\\n");
     printf("Marks: %d, %d, %d\\n", m1, m2, m3);
     printf("Average: %.2f%%\\n", avg);
-    printf("Grade: %s\\n", avg >= 90 ? "O" : avg >= 80 ? "A+" : avg >= 70 ? "A" : "B");
+    if (avg >= 90) printf("Grade: O\\n");
+    else if (avg >= 80) printf("Grade: A+\\n");
+    else if (avg >= 70) printf("Grade: A\\n");
+    else printf("Grade: B\\n");
     return 0;
 }
 `,

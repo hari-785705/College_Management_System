@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawn, spawnSync } = require('child_process');
+const JSCPP = require('JSCPP');
 const asyncHandler = require('../middleware/asyncHandler');
 const AppError = require('../utils/AppError');
 
@@ -48,11 +49,25 @@ const runProcess = (cmd, args, { cwd, stdin = '', timeoutMs = EXEC_TIMEOUT_MS })
     let timedOut = false;
     let settled = false;
 
-    const child = spawn(cmd, args, {
-      cwd,
-      env: getSafeEnv(cwd),
-      windowsHide: true,
-    });
+    let child;
+    try {
+      child = spawn(cmd, args, {
+        cwd,
+        env: getSafeEnv(cwd),
+        windowsHide: true,
+      });
+    } catch (err) {
+      settled = true;
+      resolve({
+        exitCode: 1,
+        spawnErrorCode: err.code || err.message,
+        stdout: '',
+        stderr: err.message,
+        timedOut: false,
+        durationMs: Date.now() - started,
+      });
+      return;
+    }
 
     const timer = setTimeout(() => {
       timedOut = true;
@@ -81,6 +96,7 @@ const runProcess = (cmd, args, { cwd, stdin = '', timeoutMs = EXEC_TIMEOUT_MS })
       clearTimeout(timer);
       resolve({
         exitCode: 1,
+        spawnErrorCode: err.code || err.message,
         stdout,
         stderr: err.message,
         timedOut: false,
@@ -164,6 +180,37 @@ const runCode = asyncHandler(async (req, res) => {
         });
       }
       const execRes = await runProcess(outPath, [], { cwd: tmpDir, stdin });
+      if (execRes.spawnErrorCode) {
+        // Windows Smart App Control may block freshly compiled unsigned .exe files;
+        // GCC compile verification already passed above, so execute via JSCPP offline interpreter.
+        const jStarted = Date.now();
+        let jOut = '';
+        try {
+          const jExit = JSCPP.run(code, stdin || '', {
+            stdio: { write: (s) => { jOut += s; } },
+            maxTimeout: EXEC_TIMEOUT_MS,
+          });
+          return res.json({
+            success: jExit === 0,
+            engine: 'Local GCC Check + JSCPP Offline Engine',
+            stage: 'run',
+            stdout: jOut,
+            stderr: comp.stderr || '',
+            exitCode: jExit,
+            durationMs: Date.now() - jStarted,
+          });
+        } catch (jErr) {
+          return res.json({
+            success: false,
+            engine: 'Local GCC Check + JSCPP Offline Engine',
+            stage: 'run',
+            stdout: jOut,
+            stderr: String(jErr.message || jErr),
+            exitCode: 1,
+            durationMs: Date.now() - jStarted,
+          });
+        }
+      }
       return res.json({
         success: execRes.exitCode === 0,
         engine: 'Local GCC (Offline)',

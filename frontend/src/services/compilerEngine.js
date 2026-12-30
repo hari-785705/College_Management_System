@@ -1,4 +1,5 @@
 import initSqlJs from 'sql.js';
+import JSCPP from 'JSCPP';
 import api, { IS_GITHUB_PAGES_NO_API } from './api';
 import { SQL_SEED_SCRIPT } from '../data/compilerPresets';
 
@@ -213,6 +214,38 @@ export async function fetchLocalCompilerStatus() {
   }
 }
 
+export async function runCOfflineBrowser(code, stdin = '') {
+  const started = performance.now();
+  let stdout = '';
+  try {
+    const exitCode = JSCPP.run(code, stdin || '', {
+      stdio: {
+        write: (s) => {
+          stdout += s;
+        },
+      },
+      maxTimeout: 4000,
+    });
+    return {
+      success: exitCode === 0,
+      engine: 'Browser Offline C Interpreter (JSCPP)',
+      durationMs: Math.round(performance.now() - started),
+      stdout,
+      stderr: '',
+      exitCode,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      engine: 'Browser Offline C Interpreter (JSCPP)',
+      durationMs: Math.round(performance.now() - started),
+      stdout,
+      stderr: String(err?.message || err || 'C execution error.'),
+      exitCode: 1,
+    };
+  }
+}
+
 export async function executeCode({ language, code, stdin = '', mode = 'auto', localStatus = null }) {
   // SQL runs offline directly inside browser WASM (instant, zero network!)
   if (language === 'sql') {
@@ -233,11 +266,14 @@ export async function executeCode({ language, code, stdin = '', mode = 'auto', l
       const { data } = await api.post('/compiler/run', { language, code, stdin });
       return data;
     }
+    if (language === 'c') {
+      return runCOfflineBrowser(code, stdin);
+    }
     if (language === 'python') {
       return runPythonWasm(code, stdin);
     }
     throw new Error(
-      `Local ${language.toUpperCase()} compiler is not reachable on this static host. Switch Execution Mode to "Auto" or "Online (Free Cloud)" to compile via free cloud sandbox.`
+      `Local Java JDK is not reachable on this static host. Switch Execution Mode to "Auto" or "Online Free" to compile via free OpenJDK cloud sandbox.`
     );
   }
 
