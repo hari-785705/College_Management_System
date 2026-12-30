@@ -70,8 +70,10 @@ const firstNames = ['Aarav', 'Diya', 'Rohan', 'Ishita', 'Kabir', 'Ananya', 'Viha
 const lastNames = ['Sharma', 'Reddy', 'Patel', 'Nair', 'Verma', 'Iyer', 'Gupta', 'Singh', 'Rao', 'Das', 'Kumar', 'Joshi'];
 const bloodGroups = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-'];
 
-async function seed() {
-  await connectDB();
+async function seedDatabase({ skipConnect = false, disconnectAfter = true } = {}) {
+  if (!skipConnect) {
+    await connectDB();
+  }
   console.log('Clearing existing collections...');
   await Promise.all([
     User, Admin, Department, Course, Faculty, Student, Attendance, Fee, Payment,
@@ -465,11 +467,17 @@ async function seed() {
   console.log(`FACULTY -> Email: ananya.rao@nitm.edu.in | Password: ${facultyPassword}`);
   console.log(`STUDENT -> Roll/Email: CSE25001 or student@nitm.edu.in | Password: ${studentPassword}`);
   console.log('======================================================\n');
-  await mongoose.disconnect();
+  if (disconnectAfter) {
+    await mongoose.disconnect();
+  }
 }
 
-seed().catch(async (err) => {
-  console.error('Seed failed:', err);
-  await mongoose.disconnect();
-  process.exit(1);
-});
+if (require.main === module) {
+  seedDatabase().catch(async (err) => {
+    console.error('Seed failed:', err);
+    await mongoose.disconnect();
+    process.exit(1);
+  });
+}
+
+module.exports = { seedDatabase };

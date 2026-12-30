@@ -24,3 +24,5 @@ services:
         value: https://hari-785705.github.io/College_Management_System/verify-id
       - key: PAYMENT_TEST_SECRET
         generateValue: true
+      - key: AUTO_SEED_IF_EMPTY
+        value: "true"

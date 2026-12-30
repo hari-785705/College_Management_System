@@ -1,11 +1,19 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const normalizeApiBase = (raw) => {
+  if (!raw) return '';
+  const trimmed = String(raw).trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+};
+
+const savedOverride = typeof window !== 'undefined' ? localStorage.getItem('erp_api_url') : '';
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_URL) || normalizeApiBase(savedOverride) || '/api';
 
 export const IS_GITHUB_PAGES_NO_API =
   typeof window !== 'undefined' &&
   window.location.hostname.endsWith('github.io') &&
-  !import.meta.env.VITE_API_URL;
+  API_BASE === '/api';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -33,7 +41,7 @@ api.interceptors.response.use(
 
 export const getErrorMessage = (err, fallback = 'Something went wrong. Please try again.') => {
   if (!err?.response && IS_GITHUB_PAGES_NO_API) {
-    return 'Backend API is not connected. GitHub Pages hosts static frontend files only — deploy the backend (e.g., Render) and set repository variable VITE_API_URL.';
+    return 'Backend API is not connected yet. Click "Connect Backend URL" in the top banner to point to your deployed Render/Railway API.';
   }
   return err?.response?.data?.message || err?.message || fallback;
 };
@@ -41,9 +49,9 @@ export const getErrorMessage = (err, fallback = 'Something went wrong. Please tr
 export const getAssetUrl = (path) => {
   if (!path) return '';
   if (path.startsWith('http') || path.startsWith('data:')) return path;
-  if (import.meta.env.VITE_API_URL && path.startsWith('/')) {
+  if (API_BASE.startsWith('http') && path.startsWith('/')) {
     try {
-      const origin = new URL(import.meta.env.VITE_API_URL).origin;
+      const origin = new URL(API_BASE).origin;
       return `${origin}${path}`;
     } catch {
       return path;
@@ -52,4 +60,5 @@ export const getAssetUrl = (path) => {
   return path;
 };
 
+export { normalizeApiBase, API_BASE };
 export default api;
