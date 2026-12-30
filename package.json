@@ -1,0 +1,12 @@
+{
+  "name": "nexora-college-management-erp",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Smart College Management System Full Stack ERP + Coding Lab PWA",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "seed": "npm --prefix backend run seed",
+    "start": "node -e \"require('child_process').spawn(process.execPath, ['backend/server.js'], { stdio: 'inherit', env: { ...process.env, SERVE_FRONTEND: 'true' } })\""
+  }
+}

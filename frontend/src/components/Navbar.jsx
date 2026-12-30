@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiSun, FiMoon, FiLogIn, FiUserPlus, FiLayout } from 'react-icons/fi';
+import { FiMenu, FiX, FiSun, FiMoon, FiLogIn, FiUserPlus, FiLayout, FiDownload } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import BrandLogo from './BrandLogo';
 import { useTheme } from '../context/ThemeContext';
@@ -20,6 +20,7 @@ const navItems = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
   const { dark, toggleTheme } = useTheme();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -27,8 +28,22 @@ export default function Navbar() {
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
+    const onInstallPrompt = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', onInstallPrompt);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('beforeinstallprompt', onInstallPrompt);
+    };
   }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    setInstallPrompt(null);
+  };
 
   const dashboardPath = user?.role === 'admin' ? '/admin' : user?.role === 'faculty' ? '/faculty' : '/student';
 
@@ -66,6 +81,15 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-2.5">
+            {installPrompt && (
+              <button
+                onClick={handleInstallApp}
+                title="Install Nexora ERP App"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition"
+              >
+                <FiDownload className="w-3.5 h-3.5" /> Install App
+              </button>
+            )}
             <button
               onClick={toggleTheme}
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}

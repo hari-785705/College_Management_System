@@ -103,6 +103,18 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/settings', require('./routes/settingsRoutes'));
 app.use('/api/compiler', require('./routes/compilerRoutes'));
 
+// Optional unified production app mode: serve built frontend/dist from Express
+const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+if (String(process.env.SERVE_FRONTEND || '').toLowerCase() === 'true' && fs.existsSync(path.join(frontendDist, 'index.html'))) {
+  app.use(express.static(frontendDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/reports/')) {
+      return next();
+    }
+    return res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
+
 app.use(notFound);
 app.use(errorHandler);
 
